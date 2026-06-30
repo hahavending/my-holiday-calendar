@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>中美双显科技感日历 (2025-2099)</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lunar-javascript/1.6.12/lunar.js"></script>
     <style>
@@ -50,25 +50,37 @@
         }
 
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display","Segoe UI", Roboto, sans-serif; }
-        body { background-color: var(--bg-main); color: var(--text-main); padding: 20px; min-height: 100vh; transition: background-color 0.4s, color 0.4s; display: flex; flex-direction: column; align-items: center; }
+        body { background-color: var(--bg-main); color: var(--text-main); padding: 20px; min-height: 100vh; transition: background-color 0.4s, color 0.4s; display: flex; flex-direction: column; align-items: center; overflow-x: hidden; }
 
         .calendar-container { width: 100%; max-width: 1300px; background: var(--bg-card); border-radius: 20px; padding: 28px; box-shadow: var(--shadow); border: 1px solid var(--border-color); transition: all 0.4s; }
 
         /* 顶部控制栏 */
-        .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; flex-wrap: wrap; gap: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 16px; }
-        .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .month-selector-wrapper { display: flex; align-items: center; gap: 6px; }
+        .calendar-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 36px; 
+            flex-wrap: wrap; 
+            gap: 16px; 
+            border-bottom: 1px solid var(--border-color); 
+            padding-bottom: 20px; 
+        }
+        .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        
+        /* 独立包装器 */
+        .selector-group { display: flex; align-items: center; gap: 6px; }
         
         .btn { background: var(--btn-bg); border: 1px solid var(--border-color); color: var(--text-main); padding: 10px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s; display: flex; align-items: center; justify-content: center; user-select: none; }
         .btn:hover { filter: brightness(1.15); }
-        .btn-today { padding: 10px 18px; font-size: 14px; }
+        .btn-today { padding: 10px 18px; font-size: 14px; margin-left: 4px; }
         
         .view-switch, .theme-switch { display: flex; background: var(--bg-main); padding: 4px; border-radius: 10px; border: 1px solid var(--border-color); user-select: none; }
         .view-switch span, .theme-switch span { padding: 8px 18px; cursor: pointer; border-radius: 8px; font-size: 14px; font-weight: 600; transition: all 0.3s; }
         .view-switch span.active { background: var(--color-us); color: #fff; box-shadow: 0 4px 12px var(--color-us-bg); }
         .theme-switch span.active { background: var(--text-main); color: var(--bg-card); }
         
-        select { background: var(--btn-bg); color: var(--text-main); border: 1px solid var(--border-color); padding: 10px 14px; border-radius: 10px; outline: none; cursor: pointer; font-size: 15px; font-weight: 700; height: 38px; }
+        select { background: var(--btn-bg); color: var(--text-main); border: 1px solid var(--border-color); padding: 8px 14px; border-radius: 10px; outline: none; cursor: pointer; font-size: 15px; font-weight: 700; height: 38px; line-height: 1.2; -webkit-appearance: none; -moz-appearance: none; appearance: none; padding-right: 24px; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path fill='%2364748b' d='M0 0l5 5 5-5z'/></svg>"); background-repeat: no-repeat; background-position: right 10px center; }
+        [data-theme="light"] select { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path fill='%2394a3b8' d='M0 0l5 5 5-5z'/></svg>"); }
 
         /* 星期表头 */
         .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-weight: 700; color: var(--text-muted); margin-bottom: 12px; font-size: 13px; letter-spacing: 0.5px; }
@@ -134,18 +146,56 @@
         .label-us { color: var(--color-us); }
         .label-work { color: var(--color-work); }
 
+        /* ================= 移动端全新适配核心 CSS ================= */
         @media (max-width: 992px) { .year-view { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 768px) {
             body { padding: 8px; }
-            .calendar-container { padding: 14px; border-radius: 14px; }
-            .day-cell { min-height: 85px; padding: 6px; }
-            .day-num { font-size: 15px; }
-            .year-view { grid-template-columns: repeat(1, 1fr); gap: 16px; }
-            .month-box.current-active-month { transform: scale(1.01); }
-            .month-box.current-active-month:hover { transform: scale(1.02); }
-            .calendar-header { flex-direction: column; align-items: stretch; gap: 12px; }
-            .controls { justify-content: center; }
-            #global-holiday-tooltip { width: 230px; font-size: 12px; padding: 10px; }
+            .calendar-container { padding: 12px; border-radius: 14px; width: 100%; max-width: 100%; }
+            
+            /* 头部控制栏整体重塑，防超界 */
+            .calendar-header { 
+                flex-direction: column; 
+                align-items: center; 
+                gap: 14px; 
+                margin-bottom: 20px; 
+                padding-bottom: 14px; 
+            }
+            .controls { 
+                justify-content: center; 
+                width: 100%; 
+                gap: 8px;
+            }
+            .selector-group { gap: 4px; }
+            
+            /* 略微缩减移动端按钮与选择框高宽，防止爆开屏幕 */
+            .btn { padding: 8px 10px; font-size: 12px; height: 36px; }
+            .btn-today { padding: 8px 14px; font-size: 13px; }
+            select { padding: 6px 20px 6px 10px; font-size: 13px; height: 36px; background-position: right 6px center; }
+
+            /* 视图切换/主题切换移动端微调 */
+            .view-switch span, .theme-switch span { padding: 6px 12px; font-size: 12px; }
+
+            /* 月视图移动端超界容错 */
+            .weekdays { font-size: 11px; margin-bottom: 8px; }
+            .weekdays div .sub-en { font-size: 8px; }
+            .days-grid { gap: 4px; }
+            .day-cell { min-height: 75px; padding: 4px; border-radius: 8px; }
+            .day-num { font-size: 14px; width: 22px; height: 22px; }
+            .lunar-txt { font-size: 9px; transform: scale(0.9); }
+            .holiday-tag { font-size: 9px; padding: 2px 4px; border-radius: 4px; margin-top: 2px; line-height: 1.1; }
+            .tag-work { top: 4px; right: 4px; font-size: 9px; padding: 0 2px; }
+
+            /* 年视图移动端防错位 */
+            .year-view { grid-template-columns: repeat(1, 1fr); gap: 14px; }
+            .month-box { padding: 10px; border-radius: 12px; }
+            .month-box.current-active-month { transform: none !important; } /* 移动端取消缩放防止出界 */
+            .month-title { font-size: 15px; margin-bottom: 8px; }
+            .year-grid { gap: 2px; font-size: 11px; }
+            .year-day { min-height: 32px; padding: 2px 0; }
+            .year-day.has-us .y-num { width: 18px; height: 18px; font-size: 11px; }
+            .year-day-label { font-size: 8px; transform: scale(0.8); }
+
+            #global-holiday-tooltip { width: 220px; font-size: 12px; padding: 10px; }
         }
     </style>
 </head>
@@ -154,20 +204,23 @@
     <div class="calendar-container">
         <div class="calendar-header">
             <div class="controls">
-                <button class="btn" id="btn-year-prev" title="上一年">◀◀</button>
-                <select id="select-year"></select>
                 
-                <div class="month-selector-wrapper" id="month-nav-group">
+                <div class="selector-group" id="year-control-group">
+                    <button class="btn" id="btn-year-prev" title="上一年">◀◀</button>
+                    <select id="select-year"></select>
+                    <button class="btn" id="btn-year-next" title="下一年">▶▶</button>
+                </div>
+                
+                <div class="selector-group" id="month-control-group">
                     <button class="btn" id="btn-month-prev" title="上一月">◀</button>
                     <select id="select-month"></select>
                     <button class="btn" id="btn-month-next" title="下一月">▶</button>
                 </div>
 
-                <button class="btn" id="btn-year-next" title="下一年">▶▶</button>
                 <button class="btn btn-today" id="btn-today">今天</button>
             </div>
             
-            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
                 <div class="view-switch">
                     <span id="view-month" class="active">月视图</span>
                     <span id="view-year">年视图</span>
@@ -198,12 +251,12 @@
             "Martin Luther King Jr. Day": "纪念黑人运动领袖马丁·路德·金争取种族平等的伟大贡献。他在1963年发表了著名的演讲《我有一个梦想》。",
             "Washington's Birthday": "最初为了纪念美国第一任总统乔治·华盛顿的生日，现常被称为总统日，用以致敬所有美国总统。",
             "Memorial Day": "阵亡战士纪念日。最初为悼念美国内战中牺牲的将士，现为缅怀在历次战争和服役中牺牲的所有美国军人。",
-            "Juneteenth": "六月节，又称自由日。纪念1865年6月德克萨斯州宣布废除奴隶制，标志着全美黑人奴隶获得全面解放。",
-            "Independence Day": "美国独立日（国庆节）。纪念1776年7月4日大陆会议在费城正式通过《独立宣言》，宣告脱离英国独立。",
+            "Juneteenth": "六月节，又称自由日。纪念 1865 年 6 月德克萨斯州宣布废除奴隶制，标志着全美黑人奴隶获得全面解放。",
+            "Independence Day": "美国独立日（国庆节）。纪念 1776 年 7 月 4 日大陆会议在费城正式通过《独立宣言》，宣告脱离英国独立。",
             "Labor Day": "美国劳动节。旨在向所有为国家繁荣、自由及各行业辛勤劳作的工人阶级表达崇高敬意。",
-            "Columbus Day": "哥伦布日。纪念克里斯托弗·哥伦布于1492年10月12日发现美洲新大陆，促进了新旧大陆的文化交融。",
+            "Columbus Day": "哥伦布日。纪念克里斯托弗·哥伦布于 1492 年 10 月 12 日发现美洲新大陆，促进了新旧大陆的文化交融。",
             "Veterans Day": "退伍军人节。最初为了纪念第一次世界大战停战，现用以向所有在和平或战争时期为国家服役的美国军人致敬。",
-            "Thanksgiving Day": "感恩节。追溯至1621年普利茅斯清教徒与印第安人共同庆祝的丰收盛宴，核心在于感谢上苍恩赐、阖家团圆吃火鸡。",
+            "Thanksgiving Day": "感恩节。追溯至 1621 年普利茅斯清教徒与印第安人共同庆祝的丰收盛宴，核心在于感谢上苍恩赐、阖家团圆吃火鸡。",
             "Christmas Day": "圣诞节。基督教纪念耶稣基督诞生的神圣节日，在现代已演变为西方最具标志性的家庭团聚和互赠礼物的民俗狂欢。"
         };
 
@@ -216,7 +269,7 @@
 
         const selectYear = document.getElementById('select-year');
         const selectMonth = document.getElementById('select-month');
-        const monthNavGroup = document.getElementById('month-nav-group');
+        const monthControlGroup = document.getElementById('month-control-group');
         const globalTooltip = document.getElementById('global-holiday-tooltip');
         
         for(let y = START_YEAR; y <= END_YEAR; y++) {
@@ -284,7 +337,7 @@
             if (lMonth === 5 && lDay === 5) return "端午节";
             if (lMonth === 8 && lDay === 15) return "中秋节";
             if (lMonth === 12 && lDay === 30) return "除夕";
-            if (lunder = lunar.getJieQi() === "清明") return "清明节";
+            if (lunar.getJieQi() === "清明") return "清明节";
             return null;
         }
 
@@ -296,10 +349,10 @@
             globalTooltip.style.display = 'none'; 
 
             if (currentView === 'month') {
-                monthNavGroup.style.display = 'flex'; // 显示月份及左右加减箭头
+                monthControlGroup.style.display = 'flex'; 
                 renderMonthView(currentYear, currentMonth, container);
             } else {
-                monthNavGroup.style.display = 'none'; // 年视图时隐藏月份控件组
+                monthControlGroup.style.display = 'none'; 
                 renderYearView(currentYear, container);
             }
         }
@@ -352,11 +405,11 @@
                     let historyStr = US_HOLIDAY_HISTORIES[usHoliday.en] || "暂无历史背景介绍。";
                     html += `
                         <span class="holiday-tag tag-us" data-zh="${usHoliday.zh}" data-en="${usHoliday.en}" data-history="${historyStr}">
-                            美国: ${usHoliday.zh}<br><small style="font-size:9px;opacity:0.85;">${usHoliday.en}</small>
+                            美: ${usHoliday.zh}
                         </span>`;
                 }
                 if (cnHoliday) {
-                    html += `<span class="holiday-tag tag-cn">中国: ${cnHoliday}</span>`;
+                    html += `<span class="holiday-tag tag-cn">中: ${cnHoliday}</span>`;
                 }
                 html += `</div></div>`;
             }
@@ -376,14 +429,18 @@
         function bindTooltipEvents() {
             const usTags = document.querySelectorAll('.tag-us');
             usTags.forEach(tag => {
-                tag.addEventListener('mouseenter', function(e) {
+                // 同时支持桌面鼠标与移动端触摸
+                const showInfo = function(e) {
                     const zh = this.getAttribute('data-zh');
                     const en = this.getAttribute('data-en');
                     const history = this.getAttribute('data-history');
                     
                     globalTooltip.innerHTML = `<strong>${zh} (${en})</strong><br><span style="font-size:12px;opacity:0.9;margin-top:6px;display:block;">${history}</span>`;
                     globalTooltip.style.display = 'block';
-                });
+                };
+
+                tag.addEventListener('mouseenter', showInfo);
+                tag.addEventListener('touchstart', showInfo);
 
                 tag.addEventListener('mousemove', function(e) {
                     const offset = 15;
@@ -399,9 +456,9 @@
                     globalTooltip.style.top = top + 'px';
                 });
 
-                tag.addEventListener('mouseleave', function() {
-                    globalTooltip.style.display = 'none';
-                });
+                const hideInfo = function() { globalTooltip.style.display = 'none'; };
+                tag.addEventListener('mouseleave', hideInfo);
+                tag.addEventListener('touchend', hideInfo);
             });
         }
 
@@ -446,9 +503,9 @@
                     if (isWork) {
                         html += `<span class="year-day-label label-work">班</span>`;
                     } else if (usHoliday) {
-                        html += `<span class="year-day-label label-us">美假</span>`;
+                        html += `<span class="year-day-label label-us">美</span>`;
                     } else if (cnHoliday) {
-                        html += `<span class="year-day-label label-cn">中假</span>`;
+                        html += `<span class="year-day-label label-cn">中</span>`;
                     } else {
                         html += `<span class="year-day-label">&nbsp;</span>`;
                     }
@@ -471,7 +528,7 @@
             });
         }
 
-        // 精准全局控制流逻辑
+        // 年份前后箭头事件
         document.getElementById('btn-year-prev').addEventListener('click', () => {
             if (currentYear > START_YEAR) currentYear--;
             renderCalendar();
@@ -482,6 +539,7 @@
             renderCalendar();
         });
 
+        // 月份前后箭头事件
         document.getElementById('btn-month-prev').addEventListener('click', () => {
             if (currentMonth === 0) {
                 if (currentYear > START_YEAR) { currentYear--; currentMonth = 11; }
@@ -496,10 +554,18 @@
             renderCalendar();
         });
 
+        // 今天按钮事件（支持年视图状态下联动跳转到当月视图）
         document.getElementById('btn-today').addEventListener('click', () => {
             let today = new Date(); 
             currentYear = today.getFullYear(); 
             currentMonth = today.getMonth(); 
+            
+            // 优化点：年视图下点击今天，自动将视图更改并激活月视图
+            if (currentView === 'year') {
+                currentView = 'month';
+                document.getElementById('view-year').classList.remove('active');
+                document.getElementById('view-month').classList.add('active');
+            }
             renderCalendar(); 
         });
 
