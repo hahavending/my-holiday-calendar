@@ -146,36 +146,17 @@
         .label-us { color: var(--color-us); }
         .label-work { color: var(--color-work); }
 
-        /* ================= 移动端全新适配核心 CSS ================= */
         @media (max-width: 992px) { .year-view { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 768px) {
             body { padding: 8px; }
             .calendar-container { padding: 12px; border-radius: 14px; width: 100%; max-width: 100%; }
-            
-            /* 头部控制栏整体重塑，防超界 */
-            .calendar-header { 
-                flex-direction: column; 
-                align-items: center; 
-                gap: 14px; 
-                margin-bottom: 20px; 
-                padding-bottom: 14px; 
-            }
-            .controls { 
-                justify-content: center; 
-                width: 100%; 
-                gap: 8px;
-            }
+            .calendar-header { flex-direction: column; align-items: center; gap: 14px; margin-bottom: 20px; padding-bottom: 14px; }
+            .controls { justify-content: center; width: 100%; gap: 8px; }
             .selector-group { gap: 4px; }
-            
-            /* 略微缩减移动端按钮与选择框高宽，防止爆开屏幕 */
             .btn { padding: 8px 10px; font-size: 12px; height: 36px; }
             .btn-today { padding: 8px 14px; font-size: 13px; }
             select { padding: 6px 20px 6px 10px; font-size: 13px; height: 36px; background-position: right 6px center; }
-
-            /* 视图切换/主题切换移动端微调 */
             .view-switch span, .theme-switch span { padding: 6px 12px; font-size: 12px; }
-
-            /* 月视图移动端超界容错 */
             .weekdays { font-size: 11px; margin-bottom: 8px; }
             .weekdays div .sub-en { font-size: 8px; }
             .days-grid { gap: 4px; }
@@ -184,17 +165,14 @@
             .lunar-txt { font-size: 9px; transform: scale(0.9); }
             .holiday-tag { font-size: 9px; padding: 2px 4px; border-radius: 4px; margin-top: 2px; line-height: 1.1; }
             .tag-work { top: 4px; right: 4px; font-size: 9px; padding: 0 2px; }
-
-            /* 年视图移动端防错位 */
             .year-view { grid-template-columns: repeat(1, 1fr); gap: 14px; }
             .month-box { padding: 10px; border-radius: 12px; }
-            .month-box.current-active-month { transform: none !important; } /* 移动端取消缩放防止出界 */
+            .month-box.current-active-month { transform: none !important; }
             .month-title { font-size: 15px; margin-bottom: 8px; }
             .year-grid { gap: 2px; font-size: 11px; }
             .year-day { min-height: 32px; padding: 2px 0; }
             .year-day.has-us .y-num { width: 18px; height: 18px; font-size: 11px; }
             .year-day-label { font-size: 8px; transform: scale(0.8); }
-
             #global-holiday-tooltip { width: 220px; font-size: 12px; padding: 10px; }
         }
     </style>
@@ -204,22 +182,18 @@
     <div class="calendar-container">
         <div class="calendar-header">
             <div class="controls">
-                
                 <div class="selector-group" id="year-control-group">
                     <button class="btn" id="btn-year-prev" title="上一年">◀◀</button>
                     <select id="select-year"></select>
                     <button class="btn" id="btn-year-next" title="下一年">▶▶</button>
                 </div>
-                
                 <div class="selector-group" id="month-control-group">
                     <button class="btn" id="btn-month-prev" title="上一月">◀</button>
                     <select id="select-month"></select>
                     <button class="btn" id="btn-month-next" title="下一月">▶</button>
                 </div>
-
                 <button class="btn btn-today" id="btn-today">今天</button>
             </div>
-            
             <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
                 <div class="view-switch">
                     <span id="view-month" class="active">月视图</span>
@@ -231,7 +205,6 @@
                 </div>
             </div>
         </div>
-
         <div id="calendar-body"></div>
     </div>
 
@@ -306,20 +279,66 @@
             return null;
         }
 
+        // 核心优化：动态生成包含“固定假”以及“周末补假(Observed)”的美国节日数据
         function getUSHolidays(year, month) {
             let holidays = {}; 
-            if (month === 0) holidays[1] = { zh: "元旦", en: "New Year's Day" };
-            if (month === 5) holidays[19] = { zh: "六月节", en: "Juneteenth" };
-            if (month === 6) holidays[4] = { zh: "独立日", en: "Independence Day" };
-            if (month === 10) holidays[11] = { zh: "退伍军人节", en: "Veterans Day" };
-            if (month === 11) holidays[25] = { zh: "圣诞节", en: "Christmas Day" };
 
-            if (month === 0) { let d = getNthWeekday(year, 0, 1, 3); if(d) holidays[d] = { zh: "马丁路德金日", en: "Martin Luther King Jr. Day" }; }
-            if (month === 1) { let d = getNthWeekday(year, 1, 1, 3); if(d) holidays[d] = { zh: "华盛顿诞辰", en: "Washington's Birthday" }; }
-            if (month === 4) { let d = getLastWeekday(year, 4, 1); if(d) holidays[d] = { zh: "阵亡战士纪念日", en: "Memorial Day" }; }
-            if (month === 8) { let d = getNthWeekday(year, 8, 1, 1); if(d) holidays[d] = { zh: "劳动节", en: "Labor Day" }; }
-            if (month === 9) { let d = getNthWeekday(year, 9, 1, 2); if(d) holidays[d] = { zh: "哥伦布日", en: "Columbus Day" }; }
-            if (month === 10) { let d = getNthWeekday(year, 10, 4, 4); if(d) holidays[d] = { zh: "感恩节", en: "Thanksgiving Day" }; }
+            // 1. 注入绝对固定日期的 5 个节日原型
+            let fixedList = [];
+            if (month === 0) fixedList.push({ day: 1, zh: "元旦", en: "New Year's Day" });
+            if (month === 5) fixedList.push({ day: 19, zh: "六月节", en: "Juneteenth" });
+            if (month === 6) fixedList.push({ day: 4, zh: "独立日", en: "Independence Day" });
+            if (month === 10) fixedList.push({ day: 11, zh: "退伍军人节", en: "Veterans Day" });
+            if (month === 11) fixedList.push({ day: 25, zh: "圣诞节", en: "Christmas Day" });
+
+            // 渲染固定节日
+            fixedList.forEach(f => {
+                holidays[f.day] = { zh: f.zh, en: f.en, isObserved: false };
+            });
+
+            // 2. 检查跨月/本月的补假逻辑 (遍历 12 个月防止跨月元旦补假遗漏，这里精准处理当前月)
+            // 规则：周六提前至周五，周日顺延至周一
+            let checkMonths = [month];
+            // 特殊情况：如果1月1日是周六，那么前一年的12月31日是补假；如果明年的1月1日是周日，那么明年的1月2日（下个月）是补假。
+            // 为了安全，直接把当前月的前后几天按固定节日反向投射：
+            
+            // 检查本月的固定节日是否引发补假
+            fixedList.forEach(f => {
+                let dObj = new Date(year, month, f.day);
+                let w = dObj.getDay(); // 0=周日, 6=周六
+                if (w === 6) { 
+                    // 周六，提前到周五补假
+                    if (f.day > 1) {
+                        holidays[f.day - 1] = { zh: f.zh + "(补)", en: f.en + " (Observed)", isObserved: true };
+                    }
+                } else if (w === 0) { 
+                    // 周日，顺延到周一补假
+                    let maxDays = new Date(year, month + 1, 0).getDate();
+                    if (f.day < maxDays) {
+                        holidays[f.day + 1] = { zh: f.zh + "(补)", en: f.en + " (Observed)", isObserved: true };
+                    }
+                }
+            });
+
+            // 特殊跨月补假处理：
+            // 跨月情况A：如果是12月，需要检查明年的元旦(1月1日)是不是周六。如果是周六，则今年的12月31日补假。
+            if (month === 11) {
+                let nextYearJan1 = new Date(year + 1, 0, 1);
+                if (nextYearJan1.getDay() === 6) {
+                    let lastDay = new Date(year, 11, 31).getDate();
+                    holidays[lastDay] = { zh: "元旦(补)", en: "New Year's Day (Observed)", isObserved: true };
+                }
+            }
+            // 跨月情况B：如果是1月，需要检查今年的元旦(1月1日)是不是周日。如果是周日，1月2日补假（上面逻辑已包含）。
+
+            // 3. 注入其它动态星期节日
+            if (month === 0) { let d = getNthWeekday(year, 0, 1, 3); if(d) holidays[d] = { zh: "马丁路德金日", en: "Martin Luther King Jr. Day", isObserved: false }; }
+            if (month === 1) { let d = getNthWeekday(year, 1, 1, 3); if(d) holidays[d] = { zh: "华盛顿诞辰", en: "Washington's Birthday", isObserved: false }; }
+            if (month === 4) { let d = getLastWeekday(year, 4, 1); if(d) holidays[d] = { zh: "阵亡战士纪念日", en: "Memorial Day", isObserved: false }; }
+            if (month === 8) { let d = getNthWeekday(year, 8, 1, 1); if(d) holidays[d] = { zh: "劳动节", en: "Labor Day", isObserved: false }; }
+            if (month === 9) { let d = getNthWeekday(year, 9, 1, 2); if(d) holidays[d] = { zh: "哥伦布日", en: "Columbus Day", isObserved: false }; }
+            if (month === 10) { let d = getNthWeekday(year, 10, 4, 4); if(d) holidays[d] = { zh: "感恩节", en: "Thanksgiving Day", isObserved: false }; }
+            
             return holidays;
         }
 
@@ -402,7 +421,12 @@
 
                 html += `<div class="tags-container">`;
                 if (usHoliday) {
-                    let historyStr = US_HOLIDAY_HISTORIES[usHoliday.en] || "暂无历史背景介绍。";
+                    // 清理 Observed 后缀用来定位历史背景介绍
+                    let baseEn = usHoliday.en.replace(" (Observed)", "");
+                    let historyStr = US_HOLIDAY_HISTORIES[baseEn] || "暂无历史背景介绍。";
+                    if (usHoliday.isObserved) {
+                        historyStr = "【周末假期补假】" + historyStr;
+                    }
                     html += `
                         <span class="holiday-tag tag-us" data-zh="${usHoliday.zh}" data-en="${usHoliday.en}" data-history="${historyStr}">
                             美: ${usHoliday.zh}
@@ -429,7 +453,6 @@
         function bindTooltipEvents() {
             const usTags = document.querySelectorAll('.tag-us');
             usTags.forEach(tag => {
-                // 同时支持桌面鼠标与移动端触摸
                 const showInfo = function(e) {
                     const zh = this.getAttribute('data-zh');
                     const en = this.getAttribute('data-en');
@@ -503,7 +526,9 @@
                     if (isWork) {
                         html += `<span class="year-day-label label-work">班</span>`;
                     } else if (usHoliday) {
-                        html += `<span class="year-day-label label-us">美</span>`;
+                        // 如果是补假，年视图精简显示为“美补”
+                        let tagTxt = usHoliday.isObserved ? "美补" : "美";
+                        html += `<span class="year-day-label label-us">${tagTxt}</span>`;
                     } else if (cnHoliday) {
                         html += `<span class="year-day-label label-cn">中</span>`;
                     } else {
@@ -554,13 +579,12 @@
             renderCalendar();
         });
 
-        // 今天按钮事件（支持年视图状态下联动跳转到当月视图）
+        // 今天按钮事件
         document.getElementById('btn-today').addEventListener('click', () => {
             let today = new Date(); 
             currentYear = today.getFullYear(); 
             currentMonth = today.getMonth(); 
             
-            // 优化点：年视图下点击今天，自动将视图更改并激活月视图
             if (currentView === 'year') {
                 currentView = 'month';
                 document.getElementById('view-year').classList.remove('active');
