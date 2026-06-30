@@ -13,7 +13,7 @@
             --bg-hover: #1f293d;
             --text-main: #e2e8f0;
             --text-muted: #64748b;
-            --text-weekend: #475569; /* 更加暗淡的周末颜色 */
+            --text-weekend: #475569; 
             --color-us: #ff4d4f;
             --color-us-bg: rgba(255, 77, 79, 0.15);
             --color-cn: #1890ff;
@@ -24,6 +24,8 @@
             --btn-bg: #1f293d;
             --shadow: 0 10px 30px rgba(0,0,0,0.5);
             --tooltip-bg: rgba(20, 27, 45, 0.95);
+            --current-month-border: #1890ff;
+            --current-month-shadow: rgba(24, 144, 255, 0.2);
         }
 
         [data-theme="light"] {
@@ -32,7 +34,7 @@
             --bg-hover: #f5f7fa;
             --text-main: #1e293b;
             --text-muted: #94a3b8;
-            --text-weekend: #cbd5e1; /* 浅色模式下的淡周末色 */
+            --text-weekend: #cbd5e1; 
             --color-us: #e02424;
             --color-us-bg: rgba(224, 36, 36, 0.1);
             --color-cn: #0284c7;
@@ -43,6 +45,8 @@
             --btn-bg: #e2e8f0;
             --shadow: 0 10px 25px rgba(0,0,0,0.05);
             --tooltip-bg: rgba(255, 255, 255, 0.98);
+            --current-month-border: #0284c7;
+            --current-month-shadow: rgba(2, 132, 199, 0.15);
         }
 
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display","Segoe UI", Roboto, sans-serif; }
@@ -52,16 +56,19 @@
 
         /* 顶部控制栏 */
         .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; flex-wrap: wrap; gap: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 16px; }
-        .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-        .btn { background: var(--btn-bg); border: 1px solid var(--border-color); color: var(--text-main); padding: 10px 18px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
-        .btn:hover { filter: brightness(1.15); }
+        .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .month-selector-wrapper { display: flex; align-items: center; gap: 6px; }
         
-        .view-switch, .theme-switch { display: flex; background: var(--bg-main); padding: 4px; border-radius: 10px; border: 1px solid var(--border-color); }
+        .btn { background: var(--btn-bg); border: 1px solid var(--border-color); color: var(--text-main); padding: 10px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s; display: flex; align-items: center; justify-content: center; user-select: none; }
+        .btn:hover { filter: brightness(1.15); }
+        .btn-today { padding: 10px 18px; font-size: 14px; }
+        
+        .view-switch, .theme-switch { display: flex; background: var(--bg-main); padding: 4px; border-radius: 10px; border: 1px solid var(--border-color); user-select: none; }
         .view-switch span, .theme-switch span { padding: 8px 18px; cursor: pointer; border-radius: 8px; font-size: 14px; font-weight: 600; transition: all 0.3s; }
         .view-switch span.active { background: var(--color-us); color: #fff; box-shadow: 0 4px 12px var(--color-us-bg); }
         .theme-switch span.active { background: var(--text-main); color: var(--bg-card); }
         
-        select { background: var(--btn-bg); color: var(--text-main); border: 1px solid var(--border-color); padding: 10px 16px; border-radius: 10px; outline: none; cursor: pointer; font-size: 16px; font-weight: 700; }
+        select { background: var(--btn-bg); color: var(--text-main); border: 1px solid var(--border-color); padding: 10px 14px; border-radius: 10px; outline: none; cursor: pointer; font-size: 15px; font-weight: 700; height: 38px; }
 
         /* 星期表头 */
         .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-weight: 700; color: var(--text-muted); margin-bottom: 12px; font-size: 13px; letter-spacing: 0.5px; }
@@ -88,7 +95,7 @@
         .tag-cn { background: var(--color-cn-bg); color: var(--color-cn); border-left: 3.5px solid var(--color-cn); }
         .tag-work { background: var(--color-work-bg); color: var(--color-work); position: absolute; top: 10px; right: 10px; font-size: 11px; padding: 2px 5px; border-radius: 4px; font-weight: bold; border: 1px solid var(--color-work); }
 
-        /* 全局动态全局浮动气泡（不再受父容器隐藏裁切限制） */
+        /* 全局动态悬浮气泡 */
         #global-holiday-tooltip {
             position: fixed; display: none; width: 280px; background-color: var(--tooltip-bg); color: var(--text-main);
             border-radius: 12px; padding: 14px; z-index: 9999; pointer-events: none; line-height: 1.5;
@@ -96,9 +103,23 @@
         }
 
         /* 年视图 */
-        .year-view { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
-        .month-box { background: rgba(255,255,255,0.005); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px; cursor: pointer; transition: transform 0.2s, background-color 0.2s; }
+        .year-view { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; align-items: start; }
+        .month-box { background: rgba(255,255,255,0.005); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px; cursor: pointer; transition: transform 0.3s, background-color 0.3s, border-color 0.3s, box-shadow 0.3s; }
         .month-box:hover { background: var(--bg-hover); transform: scale(1.02); }
+        
+        .month-box.current-active-month {
+            border: 2px solid var(--current-month-border);
+            box-shadow: 0 0 15px var(--current-month-shadow);
+            transform: scale(1.035);
+            background: rgba(24, 144, 255, 0.02);
+        }
+        [data-theme="light"] .month-box.current-active-month {
+            background: rgba(2, 132, 199, 0.02);
+        }
+        .month-box.current-active-month:hover {
+            transform: scale(1.05);
+        }
+
         .month-title { font-size: 18px; font-weight: 800; margin-bottom: 14px; text-align: center; color: var(--color-cn); border-bottom: 1px solid var(--border-color); padding-bottom: 6px; }
         .month-title span { display: block; font-size: 11px; opacity: 0.6; font-weight: 500; margin-top: 2px; text-transform: uppercase; }
         
@@ -119,9 +140,11 @@
             .calendar-container { padding: 14px; border-radius: 14px; }
             .day-cell { min-height: 85px; padding: 6px; }
             .day-num { font-size: 15px; }
-            .year-view { grid-template-columns: repeat(1, 1fr); }
+            .year-view { grid-template-columns: repeat(1, 1fr); gap: 16px; }
+            .month-box.current-active-month { transform: scale(1.01); }
+            .month-box.current-active-month:hover { transform: scale(1.02); }
             .calendar-header { flex-direction: column; align-items: stretch; gap: 12px; }
-            .controls { justify-content: space-between; }
+            .controls { justify-content: center; }
             #global-holiday-tooltip { width: 230px; font-size: 12px; padding: 10px; }
         }
     </style>
@@ -131,11 +154,17 @@
     <div class="calendar-container">
         <div class="calendar-header">
             <div class="controls">
-                <button class="btn" id="btn-prev">◀</button>
+                <button class="btn" id="btn-year-prev" title="上一年">◀◀</button>
                 <select id="select-year"></select>
-                <select id="select-month"></select>
-                <button class="btn" id="btn-next">▶</button>
-                <button class="btn" id="btn-today">今天</button>
+                
+                <div class="month-selector-wrapper" id="month-nav-group">
+                    <button class="btn" id="btn-month-prev" title="上一月">◀</button>
+                    <select id="select-month"></select>
+                    <button class="btn" id="btn-month-next" title="下一月">▶</button>
+                </div>
+
+                <button class="btn" id="btn-year-next" title="下一年">▶▶</button>
+                <button class="btn btn-today" id="btn-today">今天</button>
             </div>
             
             <div style="display: flex; gap: 12px; flex-wrap: wrap;">
@@ -187,6 +216,7 @@
 
         const selectYear = document.getElementById('select-year');
         const selectMonth = document.getElementById('select-month');
+        const monthNavGroup = document.getElementById('month-nav-group');
         const globalTooltip = document.getElementById('global-holiday-tooltip');
         
         for(let y = START_YEAR; y <= END_YEAR; y++) {
@@ -236,7 +266,7 @@
             if (month === 4) { let d = getLastWeekday(year, 4, 1); if(d) holidays[d] = { zh: "阵亡战士纪念日", en: "Memorial Day" }; }
             if (month === 8) { let d = getNthWeekday(year, 8, 1, 1); if(d) holidays[d] = { zh: "劳动节", en: "Labor Day" }; }
             if (month === 9) { let d = getNthWeekday(year, 9, 1, 2); if(d) holidays[d] = { zh: "哥伦布日", en: "Columbus Day" }; }
-            if (month === 11) { let d = getNthWeekday(year, 11, 4, 4); if(d) holidays[d] = { zh: "感恩节", en: "Thanksgiving Day" }; }
+            if (month === 10) { let d = getNthWeekday(year, 10, 4, 4); if(d) holidays[d] = { zh: "感恩节", en: "Thanksgiving Day" }; }
             return holidays;
         }
 
@@ -254,7 +284,7 @@
             if (lMonth === 5 && lDay === 5) return "端午节";
             if (lMonth === 8 && lDay === 15) return "中秋节";
             if (lMonth === 12 && lDay === 30) return "除夕";
-            if (lunar.getJieQi() === "清明") return "清明节";
+            if (lunder = lunar.getJieQi() === "清明") return "清明节";
             return null;
         }
 
@@ -263,13 +293,13 @@
             selectMonth.value = currentMonth;
             const container = document.getElementById('calendar-body');
             container.innerHTML = '';
-            globalTooltip.style.display = 'none'; // 切换视图时重置隐藏气泡
+            globalTooltip.style.display = 'none'; 
 
             if (currentView === 'month') {
-                selectMonth.style.display = 'inline-block';
+                monthNavGroup.style.display = 'flex'; // 显示月份及左右加减箭头
                 renderMonthView(currentYear, currentMonth, container);
             } else {
-                selectMonth.style.display = 'none'; 
+                monthNavGroup.style.display = 'none'; // 年视图时隐藏月份控件组
                 renderYearView(currentYear, container);
             }
         }
@@ -320,7 +350,6 @@
                 html += `<div class="tags-container">`;
                 if (usHoliday) {
                     let historyStr = US_HOLIDAY_HISTORIES[usHoliday.en] || "暂无历史背景介绍。";
-                    // 将节假日数据附加在 data- 属性上，供 JS 悬浮读取
                     html += `
                         <span class="holiday-tag tag-us" data-zh="${usHoliday.zh}" data-en="${usHoliday.en}" data-history="${historyStr}">
                             美国: ${usHoliday.zh}<br><small style="font-size:9px;opacity:0.85;">${usHoliday.en}</small>
@@ -341,11 +370,9 @@
             html += `</div>`;
             target.innerHTML = html;
 
-            // 重新绑定高级浮动 Tooltip 事件
             bindTooltipEvents();
         }
 
-        // 核心优化：利用全局绝对定位卡片结合鼠标坐标，避免 overflow:hidden 切割问题
         function bindTooltipEvents() {
             const usTags = document.querySelectorAll('.tag-us');
             usTags.forEach(tag => {
@@ -359,9 +386,7 @@
                 });
 
                 tag.addEventListener('mousemove', function(e) {
-                    // 让浮动窗位于鼠标光标的右下方
                     const offset = 15;
-                    // 防止视口右侧溢出
                     let left = e.clientX + offset;
                     if (left + globalTooltip.offsetWidth > window.innerWidth) {
                         left = e.clientX - globalTooltip.offsetWidth - offset;
@@ -382,10 +407,13 @@
 
         function renderYearView(year, target) {
             let html = `<div class="year-view">`;
+            let realToday = new Date();
 
             for (let m = 0; m < 12; m++) {
+                let isCurrentMonthActive = (realToday.getFullYear() === year && realToday.getMonth() === m) ? 'current-active-month' : '';
+
                 html += `
-                    <div class="month-box" data-month="${m}">
+                    <div class="month-box ${isCurrentMonthActive}" data-month="${m}">
                         <div class="month-title">${m + 1}月<span>${MONTH_EN[m]}</span></div>
                         <div class="year-grid">
                             <div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div class="weekend">六</div><div class="weekend">日</div>
@@ -443,23 +471,36 @@
             });
         }
 
-        // 全局控制器
-        document.getElementById('btn-prev').addEventListener('click', () => {
-            if (currentView === 'month') {
-                if (currentMonth === 0) { if (currentYear > START_YEAR) { currentYear--; currentMonth = 11; } } else { currentMonth--; }
-            } else { if (currentYear > START_YEAR) currentYear--; }
+        // 精准全局控制流逻辑
+        document.getElementById('btn-year-prev').addEventListener('click', () => {
+            if (currentYear > START_YEAR) currentYear--;
             renderCalendar();
         });
 
-        document.getElementById('btn-next').addEventListener('click', () => {
-            if (currentView === 'month') {
-                if (currentMonth === 11) { if (currentYear < END_YEAR) { currentYear++; currentMonth = 0; } } else { currentMonth++; }
-            } else { if (currentYear < END_YEAR) currentYear++; }
+        document.getElementById('btn-year-next').addEventListener('click', () => {
+            if (currentYear < END_YEAR) currentYear++;
+            renderCalendar();
+        });
+
+        document.getElementById('btn-month-prev').addEventListener('click', () => {
+            if (currentMonth === 0) {
+                if (currentYear > START_YEAR) { currentYear--; currentMonth = 11; }
+            } else { currentMonth--; }
+            renderCalendar();
+        });
+
+        document.getElementById('btn-month-next').addEventListener('click', () => {
+            if (currentMonth === 11) {
+                if (currentYear < END_YEAR) { currentYear++; currentMonth = 0; }
+            } else { currentMonth++; }
             renderCalendar();
         });
 
         document.getElementById('btn-today').addEventListener('click', () => {
-            let today = new Date(); currentYear = today.getFullYear(); currentMonth = today.getMonth(); renderCalendar();
+            let today = new Date(); 
+            currentYear = today.getFullYear(); 
+            currentMonth = today.getMonth(); 
+            renderCalendar(); 
         });
 
         selectYear.addEventListener('change', (e) => { currentYear = parseInt(e.target.value); renderCalendar(); });
